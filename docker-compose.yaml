@@ -1,0 +1,44 @@
+services:
+  # frontend:
+  #   build: ./frontend
+  #   container_name: frontend
+  #   ports:
+  #     - 80:80
+  # menu-services:
+  #   build: ./menu-service
+  #   container_name: menu-service
+  #   ports:
+  #     - 8000:8000
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: ["sh", "-c", "redis-server", "/redis_config", "--requirepass", "(cat ${REDIS_PASSWORD_FILE})"]
+    volumes:
+      - redis_data:/data
+    configs:
+      - redis_config
+    secrets:
+      - redis_password
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - backend_network
+
+volumes:
+  redis_data:
+    
+configs:
+  redis_config:
+    file: ./redis/redis.conf
+
+secrets:
+  redis_password:
+    file: "./secrets/redis_password"
+
+networks:
+  backend_network:
+  frontend_network:
