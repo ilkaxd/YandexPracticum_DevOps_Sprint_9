@@ -9,10 +9,18 @@ services:
   #   container_name: menu-service
   #   ports:
   #     - 8000:8000
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    secrets:
+      - redis_password
+    networks:
+      - backend_network
   redis:
     image: redis:7-alpine
-    container_name: redis
-    command: ["sh", "-c", "redis-server", "/redis_config", "--requirepass", "(cat ${REDIS_PASSWORD_FILE})"]
+    container_name: redis-cache
+    entrypoint: sh -c 'exec redis-server /redis_config --requirepass "$(cat ${REDIS_PASSWORD_FILE})"'
     volumes:
       - redis_data:/data
     configs:
@@ -21,7 +29,7 @@ services:
       - redis_password
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$(cat ${REDIS_PASSWORD_FILE}) redis-cli ping | grep PONG"]
       interval: 30s
       timeout: 10s
       retries: 3
