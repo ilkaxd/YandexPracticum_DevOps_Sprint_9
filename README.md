@@ -2,7 +2,13 @@
 
 *Межгалактическая система заказа пиццы для космических путешественников*
 
----
+## Содержание
+
+- [🌟 О проекте](#-о-проекте)
+  - [🎯 Возможности системы](#-возможности-системы)
+- [🏗️ Архитектура системы](#️-архитектура-системы)
+- [🚀 Компоненты системы](#-компоненты-системы)
+
 
 ## 🌟 О проекте
 
@@ -172,3 +178,16 @@ PUT    /api/orders/:id/status        # Обновить статус заказ�
 **🚀🍕 Наслаждайтесь вашей межгалактической пиццей!**
 
 *"Доставляем во всей галактике быстрее скорости света!"* ⭐
+
+## Быстрый старт
+
+```output
+NAME                  IMAGE               COMMAND                  SERVICE         CREATED              STATUS                        PORTS
+dev-menu-service-1    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
+dev-menu-service-2    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
+dev-order-service-1   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
+dev-order-service-2   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
+frontend              dev-frontend        "/docker-entrypoint.…"   frontend        About a minute ago   Up About a minute (healthy)   80/tcp
+nginx                 nginx:latest        "/docker-entrypoint.…"   nginx           20 minutes ago       Up 49 seconds                 0.0.0.0:80->80/tcp, [::]:80->80/tcp
+redis-cache           redis:7-alpine      "sh -c 'exec redis-s…"   redis           15 minutes ago       Up About a minute (healthy)   6379/tcp
+```
