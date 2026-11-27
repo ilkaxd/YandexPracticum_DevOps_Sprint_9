@@ -1,3 +1,16 @@
+x-base-backend: &base-backend
+  deploy:
+    replicas: 2
+  restart: unless-stopped
+  secrets:
+    - redis_password
+  networks:
+    - backend_network
+
+x-base-backend-env: &base-env
+  REDIS_HOST: ${REDIS_HOST}
+  REDIS_PORT: ${REDIS_PORT}
+
 services:
   nginx:
     image: nginx:latest
@@ -29,46 +42,32 @@ services:
     networks:
       - frontend_network
   menu-service:
+    <<: *base-backend
     build: ./menu-service
-    deploy:
-      replicas: 2
     environment:
-      - REDIS_HOST=${REDIS_HOST}
-      - REDIS_PORT=${REDIS_PORT}
-      - PORT=8000
-      - ORDER_SERVICE_URL=${ORDER_SERVICE_URL}
-    secrets:
-      - redis_password
-    restart: unless-stopped
+      <<: *base-env
+      PORT: 8000
+      ORDER_SERVICE_URL: ${ORDER_SERVICE_URL}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
       timeout: 50s
       retries: 3
-    networks:
-      - backend_network
     depends_on:
       redis:
         condition: service_healthy
   order-service:
+    <<: *base-backend
     build: ./order-service
-    deploy:
-      replicas: 2
     environment:
-      - REDIS_HOST=${REDIS_HOST}
-      - REDIS_PORT=${REDIS_PORT}
-      - SERVER_PORT=8001
-      - MENU_SERVICE_URL=${MENU_SERVICE_URL}
-    secrets:
-      - redis_password
-    restart: unless-stopped
+      <<: *base-env
+      SERVER_PORT: 8001
+      MENU_SERVICE_URL: ${MENU_SERVICE_URL}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/actuator/health"]
       interval: 10s
       timeout: 50s
       retries: 3
-    networks:
-      - backend_network
     depends_on:
       redis:
         condition: service_healthy

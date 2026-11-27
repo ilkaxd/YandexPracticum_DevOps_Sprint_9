@@ -4,11 +4,23 @@
 
 ## Содержание
 
-- [🌟 О проекте](#-о-проекте)
-  - [🎯 Возможности системы](#-возможности-системы)
-- [🏗️ Архитектура системы](#️-архитектура-системы)
-- [🚀 Компоненты системы](#-компоненты-системы)
-
+- [О проекте](#-о-проекте)
+  - [Возможности системы](#-возможности-системы)
+- [Архитектура системы](#️-архитектура-системы)
+- [Компоненты системы](#-компоненты-системы)
+  - [1. Frontend Service (React)](#1--frontend-service-react)
+  - [2. Menu Service (Node.js/Express)](#2--menu-service-nodejsexpress)
+  - [3. Order Service (Java/Spring Boot)](#3--order-service-javaspring-boot)
+  - [4. Redis Cache](#4-️-redis-cache)
+  - [5. Nginx (Reverse Proxy)](#5--nginx-reverse-proxy)
+- [Технологический стек](#️-технологический-стек)
+- [Структура проекта](#-структура-проекта)
+- [API документация](#-api-документация)
+  - [Menu Service API](#menu-service-api)
+  - [Order Service API](#order-service-api)
+- [Быстрый старт](#быстрый-старт)
+- [Команда разработчиков](#-команда-разработчиков)
+- [Лицензия](#-лицензия)
 
 ## 🌟 О проекте
 
@@ -37,23 +49,26 @@ graph TD
     D <--> E
 ```
 
-
 ## 🚀 Компоненты системы
 
 ### 1. 🌐 Frontend Service (React)
+
 **Технологии**: React 18, Bootstrap 5, Axios, React Router
 
 **Функциональность**:
+
 - Главная страница с меню космических пицц
 - Интерактивная форма оформления заказа
 - Страница отслеживания заказа в реальном времени
 - Адаптивный дизайн для всех устройств
 
 ### 2. 🍕 Menu Service (Node.js/Express)
+
 **Технологии**: Node.js, Express, Redis client
 
 **API Endpoints**:
-```
+
+```output
 GET  /api/menu                    - получить все пиццы
 GET  /api/menu/:id               - получить конкретную пиццу
 GET  /api/recommendations/:userId - получить рекомендации
@@ -61,15 +76,18 @@ GET  /api/popular                - популярные позиции (из к�
 ```
 
 **Функциональность**:
+
 - Управление каталогом межгалактических пицц
 - Интеллектуальное кэширование популярных позиций
 - Интеграция с Order Service для статистики
 
 ### 3. 📋 Order Service (Java/Spring Boot)
+
 **Технологии**: Spring Boot, Spring Data Redis, RestTemplate
 
 **API Endpoints**:
-```
+
+```output
 POST /api/orders              - создать заказ
 GET  /api/orders/:id         - получить заказ
 GET  /api/orders/user/:userId - заказы пользователя
@@ -77,46 +95,54 @@ PUT  /api/orders/:id/status   - обновить статус заказа
 ```
 
 **Функциональность**:
+
 - Обработка и управление заказами
 - Валидация позиций через Menu Service
 - Расчет стоимости доставки по галактикам
 - Отслеживание статуса доставки
 
 ### 4. 🗄️ Redis Cache
+
 **Контейнер**: `redis-cache`
 
 **Функциональность**:
+
 - Кэширование меню и популярных позиций
 - Хранение информации о заказах
 
 ### 5. 🔄 Nginx (Reverse Proxy)
+
 **Контейнер**: `nginx-proxy`
 
 **Роутинг**:
-```
+
+```output
 /api/menu/*   → Menu Service
 /api/orders/* → Order Service
 /*            → Frontend
 ```
 
 **Функциональность**:
+
 - Балансировка нагрузки между экземплярами сервисов
 
 ---
+
 ## 🛠️ Технологический стек
 
-| Компонент | Технологии |
-|-----------|------------|
-| **Frontend** | React 18, Bootstrap 5, Axios, React Router |
-| **Menu Service** | Node.js, Express.js, Redis Client |
-| **Order Service** | Java 17, Spring Boot, Spring Data Redis |
-| **Кэш** | Redis 7.0 |
-| **Proxy** | Nginx |
+| Компонент        | Технологии                                 |
+|------------------|--------------------------------------------|
+| **Frontend**     | React 18, Bootstrap 5, Axios, React Router |
+| **Menu Service** | Node.js, Express.js, Redis Client          |
+| **Order Service**| Java 17, Spring Boot, Spring Data Redis    |
+| **Кэш**          | Redis 7.0                                  |
+| **Proxy**        | Nginx                                      |
+
 ---
 
 ## 📁 Структура проекта
 
-```
+```output
 galactic-pizza/
 ├── 📄 docker-compose.yml         # Основная конфигурация
 ├── 📖 README.md                  # Документация
@@ -144,19 +170,69 @@ galactic-pizza/
 ## 🔗 API документация
 
 ### Menu Service API
-```
-GET    /api/menu                     # Получить все пиццы
-GET    /api/menu/:id                 # Получить пиццу по ID
-GET    /api/recommendations/:userId  # Рекомендации для пользователя
-GET    /api/popular                  # Популярные позиции
-```
+
+| Метод | Путь                              | Описание                    |
+|-------|-----------------------------------|-----------------------------|
+| GET   | `/api/menu`                       | Получить все пиццы          |
+| GET   | `/api/menu/:id`                   | Получить пиццу по ID        |
+| GET   | `/api/recommendations/:userId`    | Рекомендации пользователю   |
+| GET   | `/api/popular`                    | Популярные позиции          |
 
 ### Order Service API
+
+| Метод | Путь                        | Описание                  |
+|-------|-----------------------------|---------------------------|
+| POST  | `/api/orders`               | Создать новый заказ       |
+| GET   | `/api/orders/:id`           | Получить заказ по ID      |
+| GET   | `/api/orders/user/:userId`  | Заказы пользователя       |
+| PUT   | `/api/orders/:id/status`    | Обновить статус заказа    |
+
+
+## Быстрый старт
+
+Для работы приложения необходимо подготовить файл с паролем для Redis в папке secrets.
+
+Для этого создадим папку:
+
+```bash
+mkdir secrets -p
 ```
-POST   /api/orders                   # Создать новый заказ
-GET    /api/orders/:id               # Получить заказ по ID
-GET    /api/orders/user/:userId      # Заказы пользователя
-PUT    /api/orders/:id/status        # Обновить статус заказа
+
+Создадим пароль:
+
+```bash
+echo "secret_redis_password" >  ./secrets/redis_password
+```
+
+Посмотреть итоговую конфигурацию приложения:
+
+```bash
+docker compose config
+```
+
+Запустить сервис:
+
+```bash
+docker compose up --build
+```
+
+После запуска всех компонентов проверим статус контейнеров:
+
+```bash
+docker compose ps
+```
+
+В результате увидим запущенные контейнеры:
+
+```output
+NAME                  IMAGE               COMMAND                  SERVICE         CREATED              STATUS                        PORTS
+dev-menu-service-1    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
+dev-menu-service-2    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
+dev-order-service-1   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
+dev-order-service-2   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
+frontend              dev-frontend        "/docker-entrypoint.…"   frontend        About a minute ago   Up About a minute (healthy)   80/tcp
+nginx                 nginx:latest        "/docker-entrypoint.…"   nginx           20 minutes ago       Up 49 seconds                 0.0.0.0:80->80/tcp, [::]:80->80/tcp
+redis-cache           redis:7-alpine      "sh -c 'exec redis-s…"   redis           15 minutes ago       Up About a minute (healthy)   6379/tcp
 ```
 
 ---
@@ -178,16 +254,3 @@ PUT    /api/orders/:id/status        # Обновить статус заказ�
 **🚀🍕 Наслаждайтесь вашей межгалактической пиццей!**
 
 *"Доставляем во всей галактике быстрее скорости света!"* ⭐
-
-## Быстрый старт
-
-```output
-NAME                  IMAGE               COMMAND                  SERVICE         CREATED              STATUS                        PORTS
-dev-menu-service-1    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
-dev-menu-service-2    dev-menu-service    "docker-entrypoint.s…"   menu-service    About a minute ago   Up About a minute (healthy)   8000/tcp
-dev-order-service-1   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
-dev-order-service-2   dev-order-service   "/__cacert_entrypoin…"   order-service   About a minute ago   Up About a minute (healthy)   8001/tcp
-frontend              dev-frontend        "/docker-entrypoint.…"   frontend        About a minute ago   Up About a minute (healthy)   80/tcp
-nginx                 nginx:latest        "/docker-entrypoint.…"   nginx           20 minutes ago       Up 49 seconds                 0.0.0.0:80->80/tcp, [::]:80->80/tcp
-redis-cache           redis:7-alpine      "sh -c 'exec redis-s…"   redis           15 minutes ago       Up About a minute (healthy)   6379/tcp
-```
