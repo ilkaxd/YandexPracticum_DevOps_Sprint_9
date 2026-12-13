@@ -1,0 +1,106 @@
+x-base-backend: &base-backend
+  deploy:
+    replicas: 2
+  restart: unless-stopped
+  secrets:
+    - redis_password
+  networks:
+    - backend_network
+
+x-base-backend-env: &base-env
+  REDIS_HOST: ${REDIS_HOST}
+  REDIS_PORT: ${REDIS_PORT}
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      menu-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - backend_network
+      - frontend_network
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 50s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - frontend_network
+  menu-service:
+    <<: *base-backend
+    build: ./menu-service
+    environment:
+      <<: *base-env
+      PORT: 8000
+      ORDER_SERVICE_URL: ${ORDER_SERVICE_URL}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 50s
+      retries: 3
+    depends_on:
+      redis:
+        condition: service_healthy
+  order-service:
+    <<: *base-backend
+    build: ./order-service
+    environment:
+      <<: *base-env
+      SERVER_PORT: 8001
+      MENU_SERVICE_URL: ${MENU_SERVICE_URL}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/actuator/health"]
+      interval: 10s
+      timeout: 50s
+      retries: 3
+    depends_on:
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    entrypoint: sh -c 'exec redis-server /redis_config --requirepass "$(cat ${REDIS_PASSWORD_FILE})"'
+    volumes:
+      - redis_data:/data
+    configs:
+      - redis_config
+    secrets:
+      - redis_password
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$(cat ${REDIS_PASSWORD_FILE}) redis-cli ping | grep PONG"]
+      interval: 10s
+      timeout: 50s
+      retries: 3
+    networks:
+      - backend_network
+
+volumes:
+  redis_data:
+    
+configs:
+  redis_config:
+    file: ./redis/redis.conf
+
+secrets:
+  redis_password:
+    file: "./secrets/redis_password"
+
+networks:
+  backend_network:
+  frontend_network:
